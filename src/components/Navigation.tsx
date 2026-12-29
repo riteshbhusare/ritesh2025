@@ -1,111 +1,41 @@
-import React from 'react';
-import { motion } from 'framer-motion';
-import { Menu, X } from 'lucide-react';
+import {useEffect,useState} from 'react';
 
-interface NavigationProps {
-  activeSection: string;
-  onSectionClick: (section: string) => void;
-  isMenuOpen: boolean;
-  setIsMenuOpen: (open: boolean) => void;
-}
-
-const Navigation: React.FC<NavigationProps> = ({
-  activeSection,
-  onSectionClick,
-  isMenuOpen,
-  setIsMenuOpen
-}) => {
-  const navItems = [
-    { id: 'hero', label: 'Home' },
-    { id: 'about', label: 'About' },
-    { id: 'skills', label: 'Skills' },
-    { id: 'projects', label: 'Projects' },
-    { id: 'contact', label: 'Contact' },
-    { id: 'blogs', label: 'Blogs' }
-  ];
-
+const sections=['home','projects','experience','about','contact'];
+export default function Navigation(){
+  const [active,setActive]=useState('home');
+  const [open,setOpen]=useState(false);
+  const [solid,setSolid]=useState(false);
+  useEffect(()=>{
+    function sync(){
+      setSolid(window.scrollY>20);
+      const seen=sections.filter(id=>document.getElementById(id)!.getBoundingClientRect().top<=window.innerHeight*.38);
+      setActive(window.scrollY+innerHeight>=document.documentElement.scrollHeight-4?'contact':seen[seen.length-1]||'home');
+    }
+    function escape(e:KeyboardEvent){if(e.key==='Escape' && open){setOpen(false);document.getElementById('menu')?.focus()}}
+    function dismiss(e:MouseEvent){if(!(e.target as Element).closest('#menu'))setOpen(false)}
+    sync();
+    window.addEventListener('scroll',sync,{passive:true});
+    window.addEventListener('resize',sync);
+    document.addEventListener('keydown',escape);
+    document.addEventListener('click',dismiss);
+    return ()=>{
+      window.removeEventListener('scroll',sync);
+      window.removeEventListener('resize',sync);
+      document.removeEventListener('keydown',escape);
+      document.removeEventListener('click',dismiss);
+    };
+  },[open]);
   return (
-    <>
-      <motion.nav
-        initial={{ y: -100 }}
-        animate={{ y: 0 }}
-        className="fixed top-0 left-0 right-0 z-50 bg-black/80 backdrop-blur-md border-b border-gray-800"
-      >
-        <div className="container mx-auto px-6 py-4">
-          <div className="flex items-center justify-between">
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 0.5 }}
-              className="text-2xl font-bold bg-gradient-to-r from-blue-400 to-purple-600 bg-clip-text text-transparent"
-            >
-              Ritesh Bhusare
-            </motion.div>
-
-            {/* Desktop Navigation */}
-            <div className="hidden md:flex items-center space-x-8">
-              {navItems.map((item) => (
-                <button
-                  key={item.id}
-                  onClick={() => onSectionClick(item.id)}
-                  className={`relative px-4 py-2 transition-all duration-300 ${
-                    activeSection === item.id
-                      ? 'text-blue-400'
-                      : 'text-gray-300 hover:text-white'
-                  }`}
-                >
-                  {item.label}
-                  {activeSection === item.id && (
-                    <motion.div
-                      layoutId="activeSection"
-                      className="absolute bottom-0 left-0 right-0 h-0.5 bg-gradient-to-r from-blue-400 to-purple-600"
-                    />
-                  )}
-                </button>
-              ))}
-            </div>
-
-            {/* Mobile Menu Button */}
-            <button
-              onClick={() => setIsMenuOpen(!isMenuOpen)}
-              className="md:hidden p-2 hover:bg-gray-800 rounded-lg transition-colors"
-            >
-              {isMenuOpen ? <X size={24} /> : <Menu size={24} />}
-            </button>
-          </div>
-        </div>
-      </motion.nav>
-
-      {/* Mobile Navigation */}
-      <motion.div
-        initial={{ opacity: 0, y: -20 }}
-        animate={{ 
-          opacity: isMenuOpen ? 1 : 0,
-          y: isMenuOpen ? 0 : -20
-        }}
-        transition={{ duration: 0.3 }}
-        className={`fixed top-20 left-0 right-0 z-40 bg-black/95 backdrop-blur-md border-b border-gray-800 md:hidden ${
-          isMenuOpen ? 'block' : 'hidden'
-        }`}
-      >
-        <div className="container mx-auto px-6 py-4">
-          {navItems.map((item) => (
-            <button
-              key={item.id}
-              onClick={() => onSectionClick(item.id)}
-              className={`block w-full text-left py-3 px-4 rounded-lg transition-all duration-300 ${
-                activeSection === item.id
-                  ? 'text-blue-400 bg-gray-900/50'
-                  : 'text-gray-300 hover:text-white hover:bg-gray-900/30'
-              }`}
-            >
-              {item.label}
-            </button>
-          ))}
-        </div>
-      </motion.div>
-    </>
+    <header className={solid?'solid':''}>
+    <div className="wrap bar">
+      <a className="logo" href="#home" aria-label="Ritesh Bhusare, home">RB<span>.</span></a>
+      <nav id="navigation" aria-label="Main navigation" className={open?'open':''}>
+          {sections.map(id=><a key={id} href={'#'+id} aria-current={active===id?'location':undefined}>{id[0].toUpperCase()+id.slice(1)}</a>)}
+        </nav>
+      <a className="btn resume" href="/resume.pdf" download="Ritesh_Bhusare_Cloud_DevOps.pdf"><svg aria-hidden="true"><use href="#download"/></svg>Resume</a>
+      <button id="menu" aria-controls="navigation" aria-expanded={open} onClick={()=>setOpen(!open)} aria-label="Toggle navigation"><svg aria-hidden="true"><path d="M2 6h20M2 12h20M2 18h20"/></svg></button>
+    </div>
+  </header>
+  
   );
-};
-
-export default Navigation;
+}
