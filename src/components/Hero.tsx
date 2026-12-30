@@ -4,8 +4,8 @@ export default function Hero(){
       <div id="sky" aria-hidden="true"></div>
       <div className="wrap hero">
         <div className="availability">Available for work</div>
-        <h1>Ritesh Bhusare<span>.</span></h1>
-        <p className="role">Cloud &amp; DevOps Engineer</p>
+        <h1>Ritesh Bhusare</h1>
+        <p className="role">Multi Cloud &amp; DevOps Engineer</p>
         <p className="intro">I build infrastructure on AWS, automate deployments and create tools to monitor Linux servers.</p>
         <div className="actions">
           <a className="btn primary" href="#projects"><svg aria-hidden="true"><use href="#layers"/></svg>View projects</a>
