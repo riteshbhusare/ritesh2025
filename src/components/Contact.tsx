@@ -1,6 +1,14 @@
 import {type FormEvent,useState} from 'react';
 
 const email='riteshbhusare495@gmail.com';
+// Netlify adds this field to the static form when it registers the endpoint.
+const registered=Boolean(document.querySelector('form[hidden][name="contact"] input[name="form-name"][value="contact"]'));
+
+function draft(form:HTMLFormElement){
+  const fields=new FormData(form);
+  const body=fields.get('message')+'\r\n\r\n'+fields.get('name')+'\r\n'+fields.get('email');
+  window.location.href='mailto:'+email+'?subject=Portfolio%20enquiry&body='+encodeURIComponent(body);
+}
 
 export default function Contact(){
   const [copied,setCopied]=useState('');
@@ -27,6 +35,11 @@ export default function Contact(){
     new FormData(form).forEach((value,key)=>body.set(key,String(value).trim()));
     if(!body.get('name')||!body.get('message')||!body.get('email')){
       setStatus('invalid');
+      return;
+    }
+    if(!registered){
+      setStatus('idle');
+      draft(form);
       return;
     }
     setStatus('busy');
@@ -65,11 +78,12 @@ export default function Contact(){
           <label>Your name<input name="name" autoComplete="name" maxLength={100} required/></label>
           <label>Your email<input type="email" name="email" autoComplete="email" maxLength={254} required/></label>
           <label>Message<textarea rows={4} name="message" maxLength={4000} required/></label>
-          <button className="btn primary" type="submit"><svg aria-hidden="true"><use href="#mail"/></svg>{status==='busy'?'Sending…':'Send message'}</button>
+          <button className="btn primary" type="submit"><svg aria-hidden="true"><use href="#mail"/></svg>{status==='busy'?'Sending…':registered?'Send message':'Open email draft'}</button>
         </fieldset>
+        {!registered && <div style={{marginTop:12,color:'var(--muted)'}}>Review and send your message in your email app.</div>}
         <div className={'feedback '+status} role="status" aria-live="polite">
           {status==='sent' && 'Thanks for reaching out. Your message was sent.'}
-          {status==='failed' && 'I couldn’t confirm delivery. Please try again or use my email address.'}
+          {status==='failed' && <>Delivery couldn’t be confirmed. Your message is still here. <button type="button" style={{textDecoration:'underline'}} onClick={event=>{const form=event.currentTarget.form;if(form?.reportValidity())draft(form)}}>Open email draft</button></>}
           {status==='invalid' && 'Please fill in your name, email and message.'}
         </div>
       </form>
